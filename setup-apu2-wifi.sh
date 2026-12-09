@@ -57,7 +57,11 @@ rc-update add networking boot
 # ─── 7. Application immédiate ────────────────────────────────────────────────
 sysctl -p /etc/sysctl.d/99-ipv6.conf
 iw reg set FR
-rc-service wpa_supplicant start
+
+# Arrêter networking s'il tourne déjà (pour qu'il reparte proprement)
+rc-service networking stop 2>/dev/null
+
+rc-service wpa_supplicant restart
 rc-service networking start
 
 echo "✓ Wi-Fi configuré. Vérification :"
