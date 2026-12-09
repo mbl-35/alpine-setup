@@ -84,7 +84,8 @@ call_setup_alpine() {
   answer_file=/tmp/answers.txt
   set_answer_file $answer_file
   cat $answer_file
-  /sbin/setup-alpine -f $answer_file -e
+  [ -x /sbin/setup-alpine ] && /sbin/setup-alpine -f $answer_file -e
+  [ -x /usr/sbin/setup-alpine ] && /usr/sbin/setup-alpine -f $answer_file -e
 }
 
 configure_apu_console() {
@@ -131,7 +132,7 @@ install_extra_apks() {
   echo "
     set -e
 		apk update
-    apk add crond sudo ufw curl docker docker-cli-compose
+    apk add sudo ufw curl docker docker-cli-compose
     /usr/sbin/ufw default allow outgoing
     /usr/sbin/ufw default deny incoming
     /usr/sbin/ufw allow ssh
