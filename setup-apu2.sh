@@ -131,7 +131,7 @@ install_extra_apks() {
   echo "
     set -e
 		apk update
-    apk add sudo ufw curl docker docker-cli-compose
+    apk add crond sudo ufw curl docker docker-cli-compose
     /usr/sbin/ufw default allow outgoing
     /usr/sbin/ufw default deny incoming
     /usr/sbin/ufw allow ssh
@@ -163,7 +163,17 @@ setup_user(){
 }
 
 disable_root_login(){
-  sed -i '/^root:/ s#/bin/sh#/sbin/nologin#' $_ROOT/etc/passwd
+  sed -i '/^root:/ s#/bin/sh#/sbin/nologin#' "$_ROOT"/etc/passwd
+}
+
+setup_apk_autoupgrade(){
+  mkdir -p "$_ROOT"/etc/periodic/daily
+  echo -e "#!/bin/sh\napk upgrade --update | sed \"s/^/[\`date\`] /\" >> /var/log/apk-autoupgrade.log" > "$_ROOT"/etc/periodic/daily/apk-autoupgrade && \
+	chmod 700 "$_ROOT"/etc/periodic/daily/apk-autoupgrade
+   echo "
+    set -e
+	    rc-update add crond
+  " | sed -E 's/^ *//' | /usr/sbin/chroot $_ROOT /bin/sh -x 
 }
 
 run() {
@@ -177,6 +187,7 @@ run() {
   setup_docker
   setup_apk_repository
   install_extra_apks
+  setup_apk_autoupgrade
   setup_ufw
   setup_user
   disable_root_login
@@ -238,18 +249,18 @@ echo "   MONITORING, AND RECORDING AT ANY TIME WITHOUT NOTICE."
 echo "   UNAUTHORIZED ACCESS OR USE MAY BE SUBJECT TO PROSECUTION."
 echo
 
-/etc/profile.d/99motd.sh ??
+#/etc/profile.d/99motd.sh ??
 
-mkdir /etc/periodic/5min
-*/5 * * * * run-parts /etc/periodic/5min
-rc-service crond start && rc-update add crond
+#mkdir /etc/periodic/5min
+#*/5 * * * * run-parts /etc/periodic/5min
+#rc-service crond start && rc-update add crond
 
-/etc/motd
-chmod +x motd
+#/etc/motd
+#chmod +x motd
 
-echo 'printf '"'"'%s\t%s\n%s\t\t%s\n'"'"' Installed Upgradable "$(apk list --install | wc -l)" "$(apk list --upgradable | wc -l)" > /etc/apk/status' 
->/etc/periodic/5min/apk-status
-chmod +x /etc/periodic/5min/apk-status
+#echo 'printf '"'"'%s\t%s\n%s\t\t%s\n'"'"' Installed Upgradable "$(apk list --install | wc -l)" "$(apk list --upgradable | wc -l)" > /etc/apk/status' 
+#>/etc/periodic/5min/apk-status
+#chmod +x /etc/periodic/5min/apk-status
 # #!/bin/bash
 
 # function color (){
