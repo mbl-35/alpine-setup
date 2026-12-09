@@ -37,6 +37,8 @@ then from console:
 - download installation script and start it
   ```
   $ wget https://github.com/mbl-35/alpine-setup/raw/refs/heads/main/setup-apu2.sh
+  # OR: if server certificate failed due to alpine release age:
+  $ wget --no-check-certificate  https://github.com/mbl-35/alpine-setup/raw/refs/heads/main/setup-apu2.sh
   $ sh ./setup-apu2.sh [options]
   ```
 - during installation, only confirm to erase the specified device:
@@ -51,6 +53,16 @@ after, from console:
 - login with created admin user (`-u` option, no password)
 - set your password `passwd`
 - you're ready to work :)
+
+### Bonus
+
+If you want to activate wifi on board, use the following command (last line is to remove history line containing the password):
+
+```sh
+$ wget https://github.com/mbl-35/alpine-setup/raw/refs/heads/main/setup-apu2-wifi.sh
+$ sudo SSID='monssid' SSID_PASS='motdepasse' sh setup-apu2-wifi.sh
+$ sed -i '/SSID_PASS/d' ~/.ash_history
+```
 
 
 ### Features
